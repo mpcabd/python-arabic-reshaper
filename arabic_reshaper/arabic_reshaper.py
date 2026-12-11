@@ -82,6 +82,12 @@ class ArabicReshaper:
             self._re_group_index_to_ligature_forms[index] = replacement[FORMS]
             patterns.append(f'({replacement[MATCH]})')
             index += 1
+        if not patterns:
+            # Every ligature is disabled individually, so there is nothing to
+            # search for. An empty pattern matches at every position and the
+            # ligature pass would look up the form of a group that does not
+            # exist, raising KeyError: -1 on any non-empty text.
+            return None
         return re.compile('|'.join(patterns), re.UNICODE)
 
     def _get_ligature_forms_from_re_group_index(self, group_index):
@@ -168,7 +174,9 @@ class ArabicReshaper:
         if support_zwj and output and output[-1][LETTER] == ZWJ:
             output.pop()
 
-        if self.configuration.getboolean('support_ligatures'):
+        ligatures_re = self._ligatures_re
+        if (self.configuration.getboolean('support_ligatures')
+                and ligatures_re is not None):
             # Clean text from Harakat to be able to find ligatures
             text = HARAKAT_RE.sub('', text)
 
@@ -176,7 +184,7 @@ class ArabicReshaper:
             if delete_tatweel:
                 text = text.replace(TATWEEL, '')
 
-            for match in re.finditer(self._ligatures_re, text):
+            for match in re.finditer(ligatures_re, text):
                 group_index = next((
                     i for i, group in enumerate(match.groups()) if group
                 ), -1)
