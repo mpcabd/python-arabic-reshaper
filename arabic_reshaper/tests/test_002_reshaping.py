@@ -190,6 +190,21 @@ class TestReshapingWithShiftedHarakatWithoutLigatures(unittest.TestCase):
         _reshaping_test(self)
 
 
+class TestReshapingWithShiftedHarakatAndLigatures(unittest.TestCase):
+    def test_reversed_marks_follow_their_glyph(self):
+        reshaper = arabic_reshaper.ArabicReshaper({
+            'delete_harakat': False,
+            'shift_harakat_position': True,
+        })
+        for text, reversed_text in (
+            ('لأَ', '\ufef7\u064e'),
+            ('لِأَبُ', '\ufe8f\u064f\ufef7\u0650\u064e'),
+            ('اللَّهُ', '\ufdf2\u064e\u0651\u064f'),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(reshaper.reshape(text)[::-1], reversed_text)
+
+
 class TestReshapingSomeLigatures(unittest.TestCase):
     def setUp(self):
         self.reshaper = arabic_reshaper.ArabicReshaper({

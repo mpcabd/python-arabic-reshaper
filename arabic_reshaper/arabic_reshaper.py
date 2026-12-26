@@ -210,6 +210,14 @@ class ArabicReshaper:
                 if not forms[ligature_form]:
                     continue
                 output[a] = (forms[ligature_form], NOT_SUPPORTED)
+                if shift_harakat_position and positions_harakat:
+                    # Shifted marks precede their glyph. Collect them in
+                    # reverse order, leaving the next letter's marks at b-1.
+                    for i in range(a, b - 1):
+                        if i in positions_harakat:
+                            positions_harakat.setdefault(a - 1, [])[:0] = (
+                                positions_harakat.pop(i)
+                            )
                 # Pad the replaced positions with empty sentinels so that
                 # Harakat position indices remain aligned with the output list.
                 output[a+1:b] = repeat(('', NOT_SUPPORTED), b - 1 - a)
