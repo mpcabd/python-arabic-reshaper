@@ -169,12 +169,11 @@ class ArabicReshaper:
             output.pop()
 
         if self.configuration.getboolean('support_ligatures'):
-            # Clean text from Harakat to be able to find ligatures
-            text = HARAKAT_RE.sub('', text)
-
-            # Clean text from Tatweel to find ligatures if delete_tatweel
-            if delete_tatweel:
-                text = text.replace(TATWEEL, '')
+            # Search the letters kept in output, not the input text: match
+            # positions index into output, and the text still holds characters
+            # output dropped (harakat, ZWJ, tatweel if delete_tatweel), which
+            # shifted every match after the first of them.
+            text = ''.join(letter for letter, _ in output)
 
             for match in re.finditer(self._ligatures_re, text):
                 group_index = next((
