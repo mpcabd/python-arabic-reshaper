@@ -186,17 +186,15 @@ class ArabicReshaper(object):
             if delete_tatweel:
                 text = text.replace(TATWEEL, '')
 
-            regex_start = 0
-            matchIt = re.finditer(self._ligatures_re, text)
-            match = next(matchIt, None)
-            while match:
+            position = 0
+            while match := self._ligatures_re.search(text, position):
                 group_index = next((
                     i for i, group in enumerate(match.groups()) if group
                 ), -1)
                 forms = self._get_ligature_forms_from_re_group_index(
                     group_index
                 )
-                a, b = tuple(i+regex_start for i in match.span())
+                a, b = match.span()
                 a_form = output[a][FORM]
                 b_form = output[b - 1][FORM]
                 ligature_form = None
@@ -221,13 +219,12 @@ class ArabicReshaper(object):
                     else:
                         ligature_form = MEDIAL
                 if not forms[ligature_form]:
-                    regex_start = a+1
-                    matchIt = re.finditer(self._ligatures_re, text[regex_start:])
-                    match = next(matchIt, None)
+                    # Another ligature might start inside the skipped one
+                    position = a + 1
                     continue
+                position = b
                 output[a] = (forms[ligature_form], NOT_SUPPORTED)
                 output[a+1:b] = repeat(('', NOT_SUPPORTED), b - 1 - a)
-                match = next(matchIt, None)
 
         result = []
         if not delete_harakat and -1 in positions_harakat:
