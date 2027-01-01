@@ -305,6 +305,27 @@ https://github.com/mpcabd/python-arabic-reshaper/tarball/master
 
 ## Version History
 
+### 3.2.0
+
+Ligature and harakat fixes.
+
+* Text with a ZWJ (U+200D) before a ligature no longer raises `IndexError` or
+  misses the ligature. See #108. Thanks @alialrikabi313
+* Disabling every ligature no longer raises `KeyError`. This also happened with
+  `config_for_true_type_font` and fonts that have no ligature glyphs. See #109.
+  Thanks @muradpasha2003
+* A ligature that overlaps another one with no usable form is no longer missed.
+  See #86, #87. Thanks @jurajmichalak1
+* `shift_harakat_position` keeps the harakat with their ligature. See #111.
+  Thanks @AndreLBGit
+* Harakat in U+0897–U+089F and U+08CA–U+08D3 are recognised, and no longer
+  break the joining of the letters around them. See #63, #107.
+  Thanks @anqorithm
+* U+08E2 (disputed end of ayah) is not a haraka, so `delete_harakat` keeps it.
+  See #107.
+* **Output changes** for text with a ZWJ, the harakat above or U+08E2, and when
+  using `shift_harakat_position` or enabling more ligatures than the default.
+
 ### 3.1.0
 
 Kurdish fixes and Python 3.15 support.
