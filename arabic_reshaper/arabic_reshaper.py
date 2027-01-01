@@ -175,7 +175,8 @@ class ArabicReshaper:
             # shifted every match after the first of them.
             text = ''.join(letter for letter, _ in output)
 
-            for match in re.finditer(self._ligatures_re, text):
+            position = 0
+            while match := self._ligatures_re.search(text, position):
                 group_index = next((
                     i for i, group in enumerate(match.groups()) if group
                 ), -1)
@@ -207,7 +208,10 @@ class ArabicReshaper:
                     else:
                         ligature_form = MEDIAL
                 if not forms[ligature_form]:
+                    # Another ligature might start inside the skipped one
+                    position = a + 1
                     continue
+                position = b
                 output[a] = (forms[ligature_form], NOT_SUPPORTED)
                 if shift_harakat_position and positions_harakat:
                     # Shifted marks precede their glyph. Collect them in
