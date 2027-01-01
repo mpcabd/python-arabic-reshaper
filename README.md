@@ -18,7 +18,7 @@ So when you try to print text written in Arabic script in an application
 – or a library – that doesn’t support Arabic you’re pretty likely to end up
 with something that looks like this:
 
-![Arabic text written from left to right with no reshaping](https://mpcabd.xyz/wp-content/uploads/2012/05/arabic-1.png)
+![Arabic text written from left to right with no reshaping](https://raw.githubusercontent.com/mpcabd/python-arabic-reshaper/master/docs/images/not-reshaped-ltr.png)
 
 We have two problems here, first, the characters are in the isolated form,
 which means that every character is rendered regardless of its surroundings,
@@ -30,13 +30,13 @@ implemented purely in Python in
 [python-bidi](https://github.com/MeirKriheli/python-bidi).
 If you use it you’ll end up with something that looks like this:
 
-![Arabic text written from right to left with no reshaping](https://mpcabd.xyz/wp-content/uploads/2012/05/arabic-6.png)
+![Arabic text written from right to left with no reshaping](https://raw.githubusercontent.com/mpcabd/python-arabic-reshaper/master/docs/images/not-reshaped-rtl.png)
 
 The only issue left to solve is to reshape those characters and replace them
 with their correct shapes according to their surroundings. Using this library
 helps with the reshaping so we can get the proper result like this:
 
-![Arabic text written from right to left with reshaping](https://mpcabd.xyz/wp-content/uploads/2012/05/arabic-3.png)
+![Arabic text written from right to left with reshaping](https://raw.githubusercontent.com/mpcabd/python-arabic-reshaper/master/docs/images/reshaped-rtl.png)
 
 ## Do you need this library?
 
@@ -70,7 +70,8 @@ If your rendering pipeline can use a real shaper, prefer it. You will get:
 For example, with Pillow you can check `PIL.features.check('raqm')`. If it
 returns `True`, pass the original text straight to `ImageDraw.text(...)` and
 Pillow will shape it and handle direction for you, with no reshaping or bidi
-step needed.
+step needed. Don't pass it reshaped text: it will be shaped and reordered twice,
+and come out reversed with broken letter joining.
 
 ### Use this library when you can't
 
@@ -189,7 +190,7 @@ form of letters.
 
 Besides the settings above, you can enable/disable supported ligatures. For a
 full list of supported ligatures and their default status check the file
-[default-config.ini](https://github.com/mpcabd/python-arabic-reshaper/blob/32f7497aa24a68ab880d0248b21715928f0ce212/arabic_reshaper/default-config.ini).
+[reshaper_config.py](https://github.com/mpcabd/python-arabic-reshaper/blob/master/arabic_reshaper/reshaper_config.py).
 
 There are multiple ways that you can configure the reshaper in, choose the one
 that suits your deployment:
@@ -214,11 +215,10 @@ reshaped_text = reshaper.reshape(text_to_be_reshaped)
 
 ### Via ArabicReshaper instance `configuration_file`
 
-You can separte the configuration from your code, by copying the file
-[default-config.ini](default-config.ini) and change its settings,
-then save it somewhere in your project, and then you can tell the reshaper
-to use your new config file, just pass the path to your config file to its
-constructor's `configuration_file` parameter like this:
+You can separate the configuration from your code, by writing the settings you
+want to change in an ini file somewhere in your project, and then you can tell
+the reshaper to use your config file, just pass the path to your config file to
+its constructor's `configuration_file` parameter like this:
 
 ```python
 from arabic_reshaper import ArabicReshaper
@@ -281,7 +281,7 @@ The second parameter to `config_for_true_type_font` can be one of
 - `ENABLE_ALL_LIGATURES` (default)
 
 which controls what ligatures to look for, depending on your usage,
-see [default-config.ini](default-config.ini) to know what ligatures are there.
+see [ligatures.py](https://github.com/mpcabd/python-arabic-reshaper/blob/master/arabic_reshaper/ligatures.py) to know what ligatures are there.
 
 ## Tashkeel/Harakat issue
 
@@ -289,6 +289,13 @@ see [default-config.ini](default-config.ini) to know what ligatures are there.
 might not show up properly in their correct place, depending on the application
 or the library that is doing the rendering for you, so you might want to enable
 the `shift_harakat_position` option if you face this problem.
+
+## Text with ANSI color codes
+
+`get_display` from python-bidi treats ANSI escape codes as ordinary text and
+reorders them, which breaks them. A code in the middle of a word also stops the
+letters around it from joining. Split the text on the codes first, then reshape
+and reorder each part on its own.
 
 ## License
 
