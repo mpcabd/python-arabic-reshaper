@@ -82,6 +82,9 @@ class ArabicReshaper:
             self._re_group_index_to_ligature_forms[index] = replacement[FORMS]
             patterns.append(f'({replacement[MATCH]})')
             index += 1
+        if not patterns:
+            # An empty pattern matches everywhere, use one that never matches
+            return re.compile('(?!)')
         return re.compile('|'.join(patterns), re.UNICODE)
 
     def _get_ligature_forms_from_re_group_index(self, group_index):
